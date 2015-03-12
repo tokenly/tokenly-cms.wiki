@@ -1,1 +1,1 @@
-Welcome to the tokenly-cms wiki!
+[work in progress]
