@@ -53,3 +53,12 @@ echo $outputSite;
 First, the configuration file is loaded which contains the base folder paths, database credentials, etc. Next, the autoloader is included in and both browsing session and output buffers started. A class called ```Slick_App_Controller``` is loaded and initialized. Finally, the outputted result of that initialization is captured, buffer ended and final results/content displayed. 
 
 [to be continued...]
+
+*items to add to this*
+
+* basics of slick/app/Controller
+* domains/sub-sites
+* URL structure
+* "Apps" and "Modules"
+* Basics of views and themes
+* Folder structure overview
