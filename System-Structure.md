@@ -109,3 +109,19 @@ Here is a brief outline of the general folder structure of the CMS:
 * ```/www/themes/views``` - special folder (not a theme) that has all default ```views```
 * ```/www/files``` - folder for storing uploaded files (cover images, avatars etc.), should be writeable
 * ```/www/resources``` - contains some additional libraries and other misc. resources for general use. 
+
+##Conclusion
+
+After reading this document, you should have a basic understanding of the following:
+
+* Programming/architecture style for the system as a whole
+* How the class autoloader works
+* Basics of how the App system initializes the website, parses the request URL and loads the appropriate data. 
+* What the concepts of ```Apps```, ```Modules```, ```Views``` and ```Themes``` mean in the context of this system.
+* What the purpose is for each of the main system folders. 
+
+Please note that this system is constantly evolving and nothing is really set in stone. Feel free to submit issues and/or pull-requests for any improvements that can be made. 
+
+If you would like to get started building new features, [click here](#).
+
+If you would like to create new themes, [click here](#).
