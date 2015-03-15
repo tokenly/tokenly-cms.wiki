@@ -76,6 +76,12 @@ In addition to this standard structure, there is also the ```Page Index```. This
 
 ####Apps & Modules
 
+The ```Tokenly CMS``` uses the concepts of ```Apps``` and ```Modules``` for how specific features and functionality within the system are organized. An ```App``` is basically a set or group of features, while a ```Module``` is usually a specific component or feature within that. 
+
+For instance, ```Forum``` and ```Blog``` are two individual ```Apps```, and within them they each have their own modules such as ```Boards```, ```Post``` and ```Category```. All ```Apps``` are located in the folder ```/www/slick/App```.
+
+[Click here](#) to learn about this in further detail.
+
 ####Views & Themes
 
 ##Folder Structure Overview
