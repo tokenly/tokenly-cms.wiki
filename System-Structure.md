@@ -103,7 +103,9 @@ Each ```App``` typically consists of 1 ```Controller.php``` file, and then each 
 
 ####Views & Themes
 
-The theme system is quite simple, but also very free-form and flexible. Before the final HTML output is displayed, only 3 data variables are set, based on what page you are on etc.. ```theme```, ```template``` and ```view```.
+The theme system is quite simple, but also very free-form and flexible. Display logic is done via free-hand PHP coding (with most relevant variables already included, passed in from whatever ```Module``` is loaded), however something like Laravel's "Blade" templating system is being considered. 
+
+Before the final HTML output is displayed, only 3 data variables need to be set, based on what page you are on etc.. ```theme```, ```template``` and ```view```. Other variables relevant to the display logic are automatically included. 
 
 The ```theme``` variable tells it what directory to use in the folder ```/www/themes```. ```template``` tells it what main template file to load from ```/www/themes/my_theme/templates``` (always falling back to default.php if none other is found). Finally, ```view``` determines what "content view" to load into the template file's content area. 
 
