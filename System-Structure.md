@@ -2,7 +2,7 @@
 
 ```Tokenly CMS``` uses its own basic PHP MVC framework, tentatively called ```Slick Framework```. ```Slick``` is quite simple and primarily consists of base configuration, a class autoloader, a database wrapper and a collection of helper classes and libraries. Most of these files are located in ```/www/slick```
 
-###Autoloading
+####Autoloading
 
 The autoloader allows us to call functions that may be included in other files, but not have to explicitly call something like ```require_once(my_file.php)``` every time. The autoloader can be used alongside other autoloaders (perhaps with an alternative framework or system), however it will load any classes which fit the correct pattern and have an existing file.  
 
@@ -14,7 +14,7 @@ So ```Slick_Core_Model``` translates to the path ```/www/slick/core/Model.php```
 
 Not all classes necessarily need to start with "Slick_", that just dictates the starting path. You could just as easily have a class called ```Custom_Models_Account``` which would load ```/www/custom/models/Account.php```.
 
-###MVC
+####MVC
 
 MVC stands for "Model, View, Controller", and is the style of choice for code architecture in ```Tokenly CMS```. The basic idea is a separation of duties for your code, keeping the *request/control*, *data processing* and *output* logic distinct from one another. This helps in keeping things extendible and maintainable. You can learn more about these concepts [here](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93controller)
 
@@ -52,13 +52,30 @@ echo $outputSite;
 
 First, the configuration file is loaded which contains the base folder paths, database credentials, etc. Next, the autoloader is included in and both browsing session and output buffers started. A class called ```Slick_App_Controller``` is loaded and initialized. Finally, the outputted result of that initialization is captured, buffer ended and final results/content displayed. 
 
-[to be continued...]
+The ```App Controller``` is where most of the magic happens. There is a fair amount going on here, but basically when the ```$app->init()``` function is called, it takes the following steps:
 
-*items to add to this*
+* Parses the request URL into a series of arguments/parameters (example.com/app/module/param1/param2)
+* Checks and loads data from the DB for this particular website domain
+* Checks to see if system is in maintenance mode or not
+* Loads system settings and user account info (if logged in)
+* Compares the parameters obtained from the request URL against the list of ```Apps``` & ```Modules``` as well as the ```Page Index```. Looks to see if the URL matches up to any possible locations (and the user has appropriate access permissions), otherwise a 404 not found (or a 403) error is displayed.
+* Loads an instance of the appropriate ```App``` and passes relevant data to it, then calling its ```init()``` function.
+* Takes the data results from the ```App``` and passes it into the class ```Slick_App_View``` via calling ```$view->load($data)```. This is what outputs the final response / HTML to the end user.
 
-* basics of slick/app/Controller
-* domains/sub-sites
-* URL structure
-* "Apps" and "Modules"
-* Basics of views and themes
-* Folder structure overview
+Let's go over a few specifics:
+
+####Domains
+
+The CMS allows for multiple websites to operate under a single system installation, which is also sometimes referred to as ```sub-sites```. In order for it to load the appropriate theme, pages, content etc., the domain name it is being accessed from must match up to an entry in the ```sites``` database table. The ```domain``` field in the ```sites``` table should look like ```example.com``` (no http://, "www." or other parameters), while the ```url``` field should be like ```http://example.com``` (the full URL, used for redirects). 
+
+####URL Structure
+
+Most URLs in the system are in the simple format ```/{app_slug}/{module_slug}/param1/param2...```. For example, a URL for editing a forum thread might look like ```/forums/post/my-first-topic/edit```. 
+
+In addition to this standard structure, there is also the ```Page Index```. This allows for completely custom URLs to be used, which can point to and load any app/module/parameter combo. For example, you could have a URL of ```/ltb-special-episode``` which loads a blog post as if you went to ```/blog/post/ltb-special-episode```. This feature is primarily used for simple ```CMS Pages```, but can also be useful for such things as saving old links for content imported in from a different system (e.g importing WordPress posts but keeping the links the same).
+
+####Apps & Modules
+
+####Views & Themes
+
+##Folder Structure Overview
