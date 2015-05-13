@@ -16,7 +16,7 @@ If you would like to create new themes, [click here](#).
 
 ##Framework
 
-```Tokenly CMS``` uses its own basic PHP MVC framework using OOP, tentatively called ```Slick Framework```. ```Slick``` is quite simple and primarily consists of base configuration, a class autoloader, a database wrapper and a collection of helper classes and libraries. Most of these files are located in ```/www/slick```
+```Tokenly CMS``` uses its own basic PHP MVC framework using OOP, tentatively called ```Slick Framework```. ```Slick``` is quite simple and primarily consists of base configuration, a class autoloader, a database wrapper and a collection of helper classes and libraries. Most of these files are located in the ```/slick``` directory.
 
 ####Autoloading
 
