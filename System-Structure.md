@@ -22,25 +22,29 @@ If you would like to create new themes, [click here](#).
 
 The autoloader allows us to call functions that may be included in other files, but not have to explicitly call something like ```require_once(my_file.php)``` every time. The autoloader can be used alongside other autoloaders (perhaps with an alternative framework or system), however it will load any classes which fit the correct pattern and have an existing file.  
 
-Classes follow a naming structure that looks like this: ```Slick_Core_Model```.
+Classes follow a naming structure that looks like this: ```\App\Account\Home_Model```.
 
-The name of the class tells the autoloader where it is located. Each word separated by an underscore is translated into a directory or sub-directory, and the last word is the full name of the actual file.  
+The name and namespace of the class tells the autoloader where it is located. It first looks in the folder ```slick/```, and then each word separated by a backslash corresponds to a directory folder, with the final word *before* the underscore being the final folder, and the word *after* the underscore being the name of the actual class file. 
 
-So ```Slick_Core_Model``` translates to the path ```/www/slick/core/Model.php``` which itself contains  
-```<?php class Slick_Core_Model ```
-
-Not all classes necessarily need to start with "Slick_", that just dictates the starting path. You could just as easily have a class called ```Custom_Models_Account``` which would load ```/www/custom/models/Account.php```.
+So ```\App\Account\Home_Model``` translates to the path ```/slick/App/Account/Home/Model.php``` which itself contains  
+```
+<?php
+namespace App\Account;
+use Core;
+class Home_Model extends Core\Model
+{
+```
 
 ####MVC
 
 MVC stands for "Model, View, Controller", and is the style of choice for code architecture in ```Tokenly CMS```. The basic idea is a separation of duties for your code, keeping the *request/control*, *data processing* and *output* logic distinct from one another. This helps in keeping things extendible and maintainable. You can learn more about these concepts [here](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93controller)
 
-Typically, most features are organized into their own folders or ```modules```, and contain at least a ```Controller.php``` and a ```Model.php``` file, as well as sometimes a ```View.php``` or set of ```view``` files in the ```themes``` folder (more on that later).  
+Typically, most features are organized into their own folders or ```modules```, and contain at least a ```Controller.php``` and a ```Model.php``` file, as well as sometimes a ```View.php``` or set of ```view``` files in the ```/slick/App/views``` folder (more on that later).  
 
 **Models**  
 These files are where most of your data processing and database calls should live. Things such as grabbing lists of data from the database, manipulating that data or parsing it in preparation for display/output to the user. 
 
-Any ```model``` class which interacts with the MySQL database should extend off of ```Slick_Core_Model```, which is our database wrapper class. [Click here](#) to learn more about database interaction.
+Any ```model``` class which interacts with the MySQL database should extend off of ```\Core\Model```, which is our database wrapper class. [Click here](#) to learn more about database interaction.
 
 **Views**  
 ```view``` files are where display logic and specific HTML output are stored, usually using data obtained from ```models```. 
@@ -60,14 +64,14 @@ require_once('../conf/config.php');
 include(FRAMEWORK_PATH.'/autoload.php');
 session_start();
 ob_start();
-$app = new Slick_App_Controller;
+$app = new \App\Controller;
 $app->init();
 $outputSite = trim(ob_get_contents());
 ob_end_clean();
 echo $outputSite;
 ```
 
-First, the configuration file is loaded which contains the base folder paths, database credentials, etc. Next, the autoloader is included in and both browsing session and output buffers started. A class called ```Slick_App_Controller``` is loaded and initialized. Finally, the outputted result of that initialization is captured, buffer ended and final results/content displayed. 
+First, the configuration file is loaded which contains the base folder paths, database credentials, etc. Next, the autoloader is included in and both browsing session and output buffers started. A class called ```\App\Controller``` is loaded and initialized. Finally, the outputted result of that initialization is captured, buffer ended and final results/content displayed. 
 
 The ```App Controller``` is where most of the magic happens. There is a fair amount going on here, but basically when the ```$app->init()``` function is called, it takes the following steps:
 
@@ -77,7 +81,7 @@ The ```App Controller``` is where most of the magic happens. There is a fair amo
 * Loads system settings and user account info (if logged in)
 * Compares the parameters obtained from the request URL against the list of ```Apps``` & ```Modules``` as well as the ```Page Index```. Looks to see if the URL matches up to any possible locations (and the user has appropriate access permissions), otherwise a 404 not found (or a 403) error is displayed.
 * Loads an instance of the appropriate ```App``` and passes relevant data to it, then calling its ```init()``` function.
-* Takes the data results from the ```App``` and passes it into the class ```Slick_App_View``` via calling ```$view->load($data)```. This is what outputs the final response / HTML to the end user.
+* Takes the data results from the ```App``` and passes it into the class ```\App\View``` via calling ```$view->load($data)```. This is what outputs the final response / HTML to the end user.
 
 Let's go over a few specifics:
 
@@ -95,7 +99,7 @@ In addition to this standard structure, there is also the ```Page Index```. This
 
 The ```Tokenly CMS``` uses the concepts of ```Apps``` and ```Modules``` for how specific features and functionality within the system are organized. An ```App``` is basically a set or group of features, while a ```Module``` is usually a specific component or feature within that. 
 
-For instance, ```Forum``` and ```Blog``` are two individual ```Apps```, and within them they each have their own modules such as ```Boards```, ```Post``` and ```Category```. All ```Apps``` are located in the folder ```/www/slick/App```.
+For instance, ```Forum``` and ```Blog``` are two individual ```Apps```, and within them they each have their own modules such as ```Boards```, ```Post``` and ```Category```. All ```Apps``` are located in the folder ```/slick/App```.
 
 Each ```App``` typically consists of 1 ```Controller.php``` file, and then each ```Module``` consists of both a ```Controller.php``` and a ```Model.php```. An ```App``` can also technically be by itself and have no modules. 
 
@@ -103,13 +107,13 @@ Each ```App``` typically consists of 1 ```Controller.php``` file, and then each 
 
 ####Views & Themes
 
-The theme system is quite simple, but also very free-form and flexible. Display logic is done via free-hand PHP coding (with most relevant variables already included, passed in from whatever ```Module``` is loaded), however something like Laravel's "Blade" templating system is being considered. 
+The theme system is quite simple, but also very free-form and flexible. Display logic is done via free-hand PHP coding (with most relevant variables already included, passed in from whatever ```Module``` loaded). 
 
 Before the final HTML output is displayed, only 3 data variables need to be set, based on what page you are on etc.. ```theme```, ```template``` and ```view```. Other variables relevant to the display logic are automatically included. 
 
 The ```theme``` variable tells it what directory to use in the folder ```/www/themes```. ```template``` tells it what main template file to load from ```/www/themes/my_theme/templates``` (always falling back to default.php if none other is found). Finally, ```view``` determines what "content view" to load into the template file's content area. 
 
-Every ```module``` has it's own default view files located in the special folder ```/www/themes/views```, which follows the exact same directory structure found in ```/www/slick/App```. Each ```view``` can be overridden as needed by creating a ```/www/themes/my_theme/views``` folder and following the same structure + file names. This means that when creating a new theme, only very minimal (if any) display logic needs to be created and you can keep focus on CSS styling and the outer template HTML. Or, you can go the full 9 yards and customize every piece of display logic. 
+Every ```module``` has it's own default view files located in the special folder ```/slick/App/views```, which follows the exact same directory structure found in ```/slick/App```. Each ```view``` can be overridden as needed by creating a ```/www/themes/my_theme/views``` folder and following the same structure + file names. This means that when creating a new theme, only very minimal (if any) display logic needs to be created and you can keep focus on CSS styling and the outer template HTML. Or, you can go the full nine yards and customize every piece of display logic. 
 
 [Click here](#) to learn more about using and creating Views & Themes.
 
@@ -121,9 +125,9 @@ Here is a brief outline of the general folder structure of the CMS:
 * ```/data``` - folder for storing things like database dumps/upgrades. Not necessarily required.
 * ```/scripts``` - stores useful scripts - also not required.
 * ```/www``` - this is where your document root should be, nothing above this should be accessible via browser.
-* ```/www/slick``` - contains the framework and most of the system code
-* ```/www/slick/App``` - contains the App system, holding all ```Apps``` and ```Modules```
+* ```/slick``` - contains the framework and most of the system code
+* ```/slick/App``` - contains the App system, holding all ```Apps``` and ```Modules```
 * ```/www/themes``` - where all ```theme``` and ```view``` files are located
-* ```/www/themes/views``` - special folder (not a theme) that has all default ```views```
+* ```/slick/App/views``` - special folder (not a theme) that has all default ```views```
 * ```/www/files``` - folder for storing uploaded files (cover images, avatars etc.), should be writeable
 * ```/www/resources``` - contains some additional libraries and other misc. resources for general use. 
